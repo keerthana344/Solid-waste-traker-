@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solid Waste Management Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background: #2e7d32;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            margin: 20px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        label {
+            font-weight: bold;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1b5e20;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #2e7d32;
+            color: white;
+        }
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .delete-btn:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Solid Waste Management Tracker</h1>
+    </header>
+
+    <div class="container">
+        <h2>Add Waste Record</h2>
+        <form id="wasteForm">
+            <label>Waste Type:</label>
+            <select id="wasteType" required>
+                <option value="">Select Type</option>
+                <option>Organic</option>
+                <option>Plastic</option>
+                <option>Metal</option>
+                <option>Glass</option>
+                <option>Paper</option>
+                <option>E-Waste</option>
+            </select>
+
+            <label>Quantity (kg):</label>
+            <input type="number" id="quantity" min="0.1" step="0.1" required>
+
+            <label>Date:</label>
+            <input type="date" id="date" required>
+
+            <button type="submit">Add Record</button>
+        </form>
+    </div>
+
+    <div class="container">
+        <h2>Waste Records</h2>
+        <table id="wasteTable">
+            <thead>
+                <tr>
+                    <th>Waste Type</th>
+                    <th>Quantity (kg)</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <script>
+        let wasteData = JSON.parse(localStorage.getItem("wasteData")) || [];
+
+        const form = document.getElementById("wasteForm");
+        const tableBody = document.querySelector("#wasteTable tbody");
+
+        function loadTable() {
+            tableBody.innerHTML = "";
+            wasteData.forEach((data, index) => {
+                let row = `
+                    <tr>
+                        <td>${data.type}</td>
+                        <td>${data.quantity}</td>
+                        <td>${data.date}</td>
+                        <td><button class="delete-btn" onclick="deleteRecord(${index})">Delete</button></td>
+                    </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+
+        loadTable();
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            let type = document.getElementById("wasteType").value;
+            let quantity = document.getElementById("quantity").value;
+            let date = document.getElementById("date").value;
+
+            wasteData.push({ type, quantity, date });
+            localStorage.setItem("wasteData", JSON.stringify(wasteData));
+
+            loadTable();
+            form.reset();
+        });
+
+        function deleteRecord(index) {
+            wasteData.splice(index, 1);
+            localStorage.setItem("wasteData", JSON.stringify(wasteData));
+            loadTable();
+        }
+    </script>
+
+</body>
+</html>
